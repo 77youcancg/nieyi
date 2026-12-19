@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh">
+  <meta charset="utf-8" /><base href="./" /><link rel="icon" href="data:," /><title>
+    云阙 · 剑行录
+  </title>
+  <style>
+    body {
+      margin: 0;
+      background: #122527;
+      color: ivory;
+      overflow: hidden;
+      font:
+        16px Georgia,
+        "Noto Serif CJK SC",
+        "Songti SC",
+        serif;
+      letter-spacing: 2px;
+      user-select: none;
+    }
+    canvas {
+      display: block;
+    }
+    #hud {
+      z-index: 2;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      text-shadow:
+        0 1px 5px #102328,
+        0 0 12px #102328;
+      background: radial-gradient(ellipse, transparent 56%, #02171a55);
+    }
+    header,
+    footer,
+    aside,
+    nav,
+    section,
+    article {
+      position: absolute;
+    }
+    header {
+      top: 5%;
+      left: 4%;
+      font-size: 23px;
+    }
+    b {
+      font-weight: 400;
+      color: #ffe1a3;
+    }
+    small {
+      font-size: 13px;
+      letter-spacing: 2px;
+    }
+    hr {
+      height: 5px;
+      width: 210px;
+      background: linear-gradient(
+        to right,
+        #70dfcc var(--hp, 100%),
+        #19313799 0
+      );
+      border: 1px solid #fff7;
+      transform: skew(-32deg);
+      box-shadow: 0 2px 6px #1237;
+    }
+    nav {
+      top: 5%;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      line-height: 2;
+    }
+    nav:after {
+      content: "";
+      display: block;
+      width: 270px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #fff, transparent);
+    }
+    aside {
+      right: 4%;
+      top: 5%;
+      text-align: right;
+      line-height: 1.9;
+    }
+    footer {
+      left: 4%;
+      bottom: 5%;
+      line-height: 2;
+    }
+    section {
+      right: 4%;
+      bottom: 6%;
+      display: flex;
+      gap: 20px;
+      text-align: center;
+    }
+    i {
+      display: block;
+      font: 24px serif;
+      width: 52px;
+      line-height: 52px;
+      border: 1px solid #eed7a2;
+      background: #09262599;
+      border-radius: 50%;
+      box-shadow:
+        inset 0 0 0 4px #09262588,
+        inset 0 0 0 5px #fdd9a055,
+        0 2px 10px #10272a77;
+      margin-bottom: 6px;
+    }
+    article {
+      bottom: 5%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 14px;
+    }
+    dialog {
+      max-height:82vh;overflow:auto;
+      background: #0c242bf2;
+      color: ivory;
+      border: 1px solid tan;
+      padding: 26px 38px;
+      line-height: 2;
+      font-size: 15px;
+    }
+    label {
+      display: block;
+    }
+    select,
+    input {
+      float: right;
+      margin: 6px;
+    }
+    button,
+    select {
+      background: #244846;
+      color: ivory;
+      border: 1px solid tan;
+      padding: 4px 15px;
+    }
+    dialog::backdrop {
+      background: #01181c66;
+    }
+    .tag {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      font-size: 13px;
+      text-align: center;
+    }
+    .hit {
+      animation: rise 0.9s forwards;
+      font-size: 24px;
+      color: #ffe197;
+    }
+    @keyframes rise {
+      to {
+        margin-top: -88px;
+        opacity: 0;
+      }
+    }
+    #flash {
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 100px #bc3727;
+      opacity: 0;
+    }
+  #artIcon{color:#c9ffff;border-color:#a1e7ec;background:radial-gradient(#245759,#061a22cc)}
+@media(max-width:1150px){article{bottom:22%} section{gap:10px} nav{top:16%} aside{font-size:12px}}
+#reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:33px;height:33px;border-radius:50%;border:1px solid #fffff580;background:radial-gradient(circle,#fff 0 1.5px,#071d21 2px,transparent 3px);box-shadow:0 1px 6px #0006}
+#reticle:after{content:"";display:block;position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(#93ffef var(--load),transparent 0);mask:radial-gradient(closest-side,transparent 83%,black 85%)}
+#reticle.locked{border-color:#ffb19a;box-shadow:0 0 10px #f84427}
+#drawInfo{position:absolute;top:46px;left:50%;transform:translateX(-50%);white-space:nowrap;font:14px sans-serif;letter-spacing:1px;text-shadow:0 1px 4px #000,0 0 3px black}
+#lookLabel{display:none}
+#hud.inspecting>:not(#lookLabel):not(#flash){display:none}
+#hud.inspecting #lookLabel{display:block;position:absolute;bottom:4%;left:3%;font-size:14px;color:#fff4da;letter-spacing:2px;text-shadow:0 1px 4px black,0 1px 8px black}
+@media(max-width:640px){#hud.inspecting #lookLabel{bottom:1%;font-size:12px}}
+</style>
+  <div id="hud"><small id="lookLabel"></small><div id="reticle" hidden><span id="drawInfo"></span></div>
+    <header>
+      云 阙　<small id="life"></small>
+      <hr />
+      <small id="blade"></small><br><small id="trackName" style="font-size:12px;color:#ecdfb9"></small>
+    </header>
+    <nav id="heading"></nav>
+    <aside><small id="guide"></small><br/><span id="zone"></span><br /><small>L　云弦九霄　 V　人物近景　 H　画质与声音</small></aside>
+    <footer id="motion"></footer>
+    <article id="hint">点击画面控制视角　·　H 查看招式</article>
+    <section>
+      <div><i id="actionIcon">斩</i>左键</div>
+      <div><i id="guardIcon">御</i>右键</div>
+      <div><i id="roll">影</i>Q</div>
+      <div><i id="skill">霄</i>E</div>
+      <div><i id="artIcon">弦</i>L</div>
+    </section>
+    <div id="flash"></div>
+  </div>
+  <dialog id="panel">
+    <b>云 阙　 /　 操作与画质</b>
+    <p>
+      WASD 移动　Shift 加速　X 急停　Alt 慢行<br />F 御剑或落地　空格
+      上升或二段跳　C 下降或蹲行<br />移动鼠标或方向键转向　1 剑　2 弓　滚轮切换　R
+      拔收<br />长弓　按住左键或 J 蓄力，松开射箭，右键取消　E 强射<br />长剑　左键 / J 连击或蓄力　K 重击　右键 格挡或弹反<br />Q 闪避　E
+      绝技　L 剑弓连招（地面或御剑）<br />T 切换时辰　B 天气　P 回到山门
+    </p>
+    <label
+      >画质<select id="preset">
+        <option>低</option>
+        <option>中</option>
+        <option selected>高</option>
+        <option>极致</option>
+      </select></label
+    >
+    <label
+      >分辨率<input id="res" type="range" min="50" max="180" value="100"
+    /></label>
+    <label>阴影<input id="sh" type="checkbox" checked /></label
+    ><label>抗锯齿（重载生效）<input id="aa" type="checkbox" checked /></label
+    ><label>后处理调色<input id="post" type="checkbox" checked /></label>
+    <label>粒子密度<input id="density" type="range" value="80" /></label
+    ><label
+      >视距<input
+        id="range"
+        type="range"
+        min="350"
+        max="1600"
+        value="1100" /></label
+    ><label>水面细波<input type="checkbox" id="waves" checked /></label
+    ><label
+      >帧率上限<select id="cap">
+        <option>30</option>
+        <option selected>60</option>
+        <option>120</option>
+      </select></label
+    ><label>配乐<input id="scoreVolume" type="range" min="0" max="100"></label>
+    <label>动作与武器<input id="fxVolume" type="range" min="0" max="100"></label>
+    <label>环境<input id="natureVolume" type="range" min="0" max="100"></label>
+    <a href="assets/sound/credits.txt" target="_blank" style="color:#ecdfb9;font-size:13px">声音来源与许可</a>　
+    <button id="resume">继续　H</button>
+  </dialog>
+  <script src="boot.js?v=53"></script>
+</html>
